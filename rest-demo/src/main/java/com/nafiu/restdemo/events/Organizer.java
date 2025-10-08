@@ -1,5 +1,6 @@
 package com.nafiu.restdemo.events;
 
+
 public record Organizer(
         int id,
         String name,
