@@ -20,12 +20,6 @@ public class RegistrationRepository {
         return saved;
     }
 
-    private final List<Registration> registrations = List.of(
-            new Registration(100, 100, "101xABC", "Michael Sambou"),
-            new Registration(100, 101, "101xZYX", "Nadia Lawal"),
-            new Registration(100, 101, "100xABC", "Nadia Nafiu")
-    );
-
     public Optional<Registration> findByTicketCode(String ticketCode) {
         return Optional.ofNullable(registrationsByTicketCode.get(ticketCode));
     }
