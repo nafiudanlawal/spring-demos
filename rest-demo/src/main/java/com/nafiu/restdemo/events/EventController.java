@@ -1,11 +1,10 @@
 package com.nafiu.restdemo.events;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @RestController
 public class EventController {
@@ -13,38 +12,50 @@ public class EventController {
     private final EventRepository eventRepository;
     private final ProductRepository productRepository;
 
-    public EventController(OrganizerRepository organizerRepository,
-                           EventRepository eventRepository,
-                           ProductRepository productRepository) {
+    private final VenueRepository venueRepository;
+
+    public EventController(
+            OrganizerRepository organizerRepository,
+            EventRepository eventRepository,
+            ProductRepository productRepository,
+            VenueRepository venueRepository
+    ) {
         this.organizerRepository = organizerRepository;
         this.eventRepository = eventRepository;
         this.productRepository = productRepository;
+        this.venueRepository = venueRepository;
     }
 
-    @GetMapping("/organizer")
-    public List<Organizer> getOrganizers(){
+    @GetMapping("/organizers")
+    public List<Organizer> getOrganizers() {
         return organizerRepository.findAll();
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/events")
-    public List<Event> getEventByOrganizer(@RequestParam int organizerId){
+    public List<Event> getEventByOrganizer(@RequestParam int organizerId) {
         return eventRepository.findByOrganizerId(organizerId);
     }
 
     @GetMapping(path = "/events/{id}")
-    public Event getEventById(@PathVariable("id") int eventId){
+    public Event getEventById(@PathVariable("id") int eventId) {
         return eventRepository.findById(eventId).orElseThrow(
                 () -> new NoSuchElementException("Event with id:" + eventId + " not found")
         );
     }
 
     @GetMapping(path = "/products")
-    public List<Product> getProductsByEvent(@RequestParam("eventId") int eventId){
-        return productRepository.findEventById(eventId);
+    public List<Product> getProductsByEvent(@RequestParam("eventId") int eventId) {
+        return productRepository.findByEventId(eventId);
     }
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public ErrorResponse notFound(NoSuchElementException ex){
-        return ErrorResponse.create(ex, HttpStatus.NOT_FOUND, ex.getMessage());
+    @GetMapping(path = "/venues")
+    public List<Venue> getVenues() {
+        return venueRepository.findAll();
+    }
+    @GetMapping(path = "/venues/{id}")
+    public Venue getVenue(@PathVariable("id") int venueId) {
+        return venueRepository.findById(venueId).orElseThrow(
+                () -> new NoSuchElementException("Venue with id:" + venueId + " not found")
+        );
     }
 }

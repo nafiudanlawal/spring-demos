@@ -1,16 +1,64 @@
 package com.nafiu.restdemo.events;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
-
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
-public record Product(
-        int id,
-        int EventId,
-        String name,
-        @NotNull(message = "Price is required")
-        @Min(value = 0, message = "Price must be zero or more")
-        BigDecimal price
-) {
+@Entity
+@Table(name = "products")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false)
+    private int eventId;
+
+    @Column(nullable = false)
+    private String name;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    @Column
+    private String description;
+
+    @Column(nullable = false)
+    private BigDecimal price;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getEventId() {
+        return eventId;
+    }
+
+    public void setEventId(int eventId) {
+        this.eventId = eventId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
 }
