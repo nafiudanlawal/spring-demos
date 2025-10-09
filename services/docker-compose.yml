@@ -1,0 +1,15 @@
+services:
+  events:
+    image: event-service:0.0.1-SNAPSHOT
+    environment:
+      - "SPRING_PROFILES_ACTIVE=docker"
+    ports:
+      - 8090:8090
+  registrations:
+    image: registration-service:0.0.1-SNAPSHOT
+    depends_on:
+      - events
+    environment:
+      - "SPRING_PROFILES_ACTIVE=docker"
+    ports:
+      - 8080:8080

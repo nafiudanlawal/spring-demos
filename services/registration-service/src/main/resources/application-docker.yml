@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: registration-service
+  data:
+    mongodb:
+      host: host.docker.internal
+tickets:
+  events:
+    url: http://events:8090
+management:
+  endpoint:
+    health:
+      show-details: always
+    env:
+      show-values: always
+  endpoints:
+    web:
+      exposure:
+        include: health,env,beans,conditions,mappings,loggers,metrics
