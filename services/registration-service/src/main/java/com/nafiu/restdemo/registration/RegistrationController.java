@@ -1,13 +1,11 @@
 package com.nafiu.restdemo.registration;
 
 import com.nafiu.restdemo.events.Event;
+import com.nafiu.restdemo.events.EventsClient;
 import com.nafiu.restdemo.events.Product;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.reactive.function.client.WebClient;
-
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -15,28 +13,18 @@ import java.util.UUID;
 @RequestMapping(path = "/registrations")
 public class RegistrationController {
     private final RegistrationRepository registrationRepository;
-    private final WebClient webClient;
+    private final EventsClient eventsClient;
 
-    public RegistrationController(RegistrationRepository registrationRepository, WebClient webClient) {
+    public RegistrationController(RegistrationRepository registrationRepository, EventsClient eventsClient) {
         this.registrationRepository = registrationRepository;
-        this.webClient = webClient;
+        this.eventsClient = eventsClient;
     }
 
     @PostMapping()
     public Registration create(@RequestBody @Valid Registration registration) {
-        Product product = webClient.get()
-                .uri("/products/{id}", registration.productId())
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .retrieve()
-                .bodyToMono(Product.class)
-                .block();
+        Product product = eventsClient.getProductById(registration.productId());
 
-        Event event = webClient.get()
-                .uri("/events/{id}", product.eventId())
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .retrieve()
-                .bodyToMono(Event.class)
-                .block();
+        Event event = eventsClient.getEventById(product.eventId());
 
         String ticketCode = UUID.randomUUID().toString();
 
@@ -48,6 +36,11 @@ public class RegistrationController {
                 product.price(),
                 event.name()
         ));
+    }
+
+    @GetMapping
+    public List<Registration> getRegistrations(){
+        return registrationRepository.findAll();
     }
 
     @GetMapping(path = "/{ticketCode}")

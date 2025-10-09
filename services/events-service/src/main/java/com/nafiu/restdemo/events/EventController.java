@@ -32,8 +32,11 @@ public class EventController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/events")
-    public List<Event> getEventByOrganizer(@RequestParam int organizerId) {
-        return eventRepository.findByOrganizerId(organizerId);
+    public List<Event> getEventByOrganizer(@RequestParam Optional<Integer> organizerId) {
+        if(organizerId.isEmpty()){
+            return eventRepository.findAll();
+        }
+        return eventRepository.findByOrganizerId(organizerId.get());
     }
 
     @GetMapping(path = "/events/{id}")
@@ -44,8 +47,11 @@ public class EventController {
     }
 
     @GetMapping(path = "/products")
-    public List<Product> getProductsByEvent(@RequestParam("eventId") int eventId) {
-        return productRepository.findByEventId(eventId);
+    public List<Product> getProductsByEvent(@RequestParam("eventId") Optional<Integer> eventId) {
+        if(eventId.isEmpty()){
+            return productRepository.findAll();
+        }
+        return productRepository.findByEventId(eventId.get());
     }
     @GetMapping(path = "/products/{id}")
     public Product getProductById(@PathVariable("id")  int id) {
